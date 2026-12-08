@@ -1,0 +1,436 @@
+{
+  "dataset_summary": {
+    "total_records": 9067,
+    "initial_raw_records": 10000,
+    "missing_removed": 0,
+    "duplicates_removed": 897,
+    "ur_records": 4631,
+    "fr_records": 4436,
+    "sentiment_distribution": {
+      "ur": {
+        "Negative": 2362,
+        "Positive": 2269
+      },
+      "fr": {
+        "Negative": 2260,
+        "Positive": 2176
+      }
+    }
+  },
+  "text_length_statistics": {
+    "ur": {
+      "avg_chars": 92.95465342258692,
+      "median_chars": 49.0,
+      "avg_words": 18.708702224141653,
+      "median_words": 10.0,
+      "avg_clean_words": 15.522133448499245
+    },
+    "fr": {
+      "avg_chars": 89.79981965734896,
+      "median_chars": 48.0,
+      "avg_words": 15.70356176735798,
+      "median_words": 8.0,
+      "avg_clean_words": 9.868124436429216
+    }
+  },
+  "top_tfidf_terms": {
+    "ur": [
+      {
+        "term": "نہیں",
+        "score": 0.0289
+      },
+      {
+        "term": "ہے۔",
+        "score": 0.0277
+      },
+      {
+        "term": "بہت",
+        "score": 0.0209
+      },
+      {
+        "term": "نے",
+        "score": 0.0148
+      },
+      {
+        "term": "اچھا",
+        "score": 0.0134
+      },
+      {
+        "term": "لیکن",
+        "score": 0.0123
+      },
+      {
+        "term": "اسے",
+        "score": 0.0104
+      },
+      {
+        "term": "کام",
+        "score": 0.0104
+      },
+      {
+        "term": "مجھے",
+        "score": 0.0103
+      },
+      {
+        "term": "کرنے",
+        "score": 0.0091
+      },
+      {
+        "term": "ہیں۔",
+        "score": 0.0089
+      },
+      {
+        "term": "اچھی",
+        "score": 0.0088
+      },
+      {
+        "term": "کرتا",
+        "score": 0.0088
+      },
+      {
+        "term": "میرے",
+        "score": 0.0082
+      },
+      {
+        "term": "استعمال",
+        "score": 0.0081
+      }
+    ],
+    "fr": [
+      {
+        "term": "pas",
+        "score": 0.0509
+      },
+      {
+        "term": "très",
+        "score": 0.0386
+      },
+      {
+        "term": "ne",
+        "score": 0.0311
+      },
+      {
+        "term": "les",
+        "score": 0.0309
+      },
+      {
+        "term": "produit",
+        "score": 0.0305
+      },
+      {
+        "term": "bien",
+        "score": 0.0278
+      },
+      {
+        "term": "qualité",
+        "score": 0.0244
+      },
+      {
+        "term": "bon",
+        "score": 0.021
+      },
+      {
+        "term": "bonne",
+        "score": 0.0172
+      },
+      {
+        "term": "plus",
+        "score": 0.0169
+      },
+      {
+        "term": "reçu",
+        "score": 0.0152
+      },
+      {
+        "term": "prix",
+        "score": 0.0144
+      },
+      {
+        "term": "trop",
+        "score": 0.0138
+      },
+      {
+        "term": "super",
+        "score": 0.0127
+      },
+      {
+        "term": "livraison",
+        "score": 0.0125
+      },
+      {
+        "term": "tout",
+        "score": 0.0121
+      },
+      {
+        "term": "recommande",
+        "score": 0.0118
+      },
+      {
+        "term": "peu",
+        "score": 0.0117
+      },
+      {
+        "term": "pratique",
+        "score": 0.0114
+      },
+      {
+        "term": "article",
+        "score": 0.0114
+      }
+    ]
+  },
+  "cosine_similarity_matrix": [
+    [
+      1.0000000000000004,
+      0.21101679755992733,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.21101679755992733,
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.07942130789196822
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.07942130789196822,
+      1.0
+    ]
+  ],
+  "similarity_comparisons": [
+    {
+      "doc_a": {
+        "id": 0,
+        "lang": "ur",
+        "sentiment": "Positive",
+        "text": "great quality product works perfectly love it highly recommend"
+      },
+      "doc_b": {
+        "id": 1,
+        "lang": "ur",
+        "sentiment": "Positive",
+        "text": "excellent product works great very good quality and fast delivery"
+      },
+      "cosine_similarity": 0.211,
+      "relationship": "Within-language high similarity"
+    },
+    {
+      "doc_a": {
+        "id": 0,
+        "lang": "ur",
+        "sentiment": "Positive",
+        "text": "great quality product works perfectly love it highly recommend"
+      },
+      "doc_b": {
+        "id": 2,
+        "lang": "ur",
+        "sentiment": "Negative",
+        "text": "terrible waste of money completely broken stopped working after one day"
+      },
+      "cosine_similarity": 0.0,
+      "relationship": "Opposite sentiment"
+    },
+    {
+      "doc_a": {
+        "id": 0,
+        "lang": "ur",
+        "sentiment": "Positive",
+        "text": "great quality product works perfectly love it highly recommend"
+      },
+      "doc_b": {
+        "id": 3,
+        "lang": "fr",
+        "sentiment": "Positive",
+        "text": "produit excellente qualité fonctionne parfaitement je recommande vivement"
+      },
+      "cosine_similarity": 0.0,
+      "relationship": "Cross-sentiment / cross-topic"
+    },
+    {
+      "doc_a": {
+        "id": 0,
+        "lang": "ur",
+        "sentiment": "Positive",
+        "text": "great quality product works perfectly love it highly recommend"
+      },
+      "doc_b": {
+        "id": 4,
+        "lang": "fr",
+        "sentiment": "Negative",
+        "text": "horrible perte argent totalement cassé ne fonctionne pas du tout"
+      },
+      "cosine_similarity": 0.0,
+      "relationship": "Opposite sentiment"
+    },
+    {
+      "doc_a": {
+        "id": 1,
+        "lang": "ur",
+        "sentiment": "Positive",
+        "text": "excellent product works great very good quality and fast delivery"
+      },
+      "doc_b": {
+        "id": 2,
+        "lang": "ur",
+        "sentiment": "Negative",
+        "text": "terrible waste of money completely broken stopped working after one day"
+      },
+      "cosine_similarity": 0.0,
+      "relationship": "Opposite sentiment"
+    },
+    {
+      "doc_a": {
+        "id": 1,
+        "lang": "ur",
+        "sentiment": "Positive",
+        "text": "excellent product works great very good quality and fast delivery"
+      },
+      "doc_b": {
+        "id": 3,
+        "lang": "fr",
+        "sentiment": "Positive",
+        "text": "produit excellente qualité fonctionne parfaitement je recommande vivement"
+      },
+      "cosine_similarity": 0.0,
+      "relationship": "Cross-sentiment / cross-topic"
+    },
+    {
+      "doc_a": {
+        "id": 1,
+        "lang": "ur",
+        "sentiment": "Positive",
+        "text": "excellent product works great very good quality and fast delivery"
+      },
+      "doc_b": {
+        "id": 4,
+        "lang": "fr",
+        "sentiment": "Negative",
+        "text": "horrible perte argent totalement cassé ne fonctionne pas du tout"
+      },
+      "cosine_similarity": 0.0,
+      "relationship": "Opposite sentiment"
+    },
+    {
+      "doc_a": {
+        "id": 2,
+        "lang": "ur",
+        "sentiment": "Negative",
+        "text": "terrible waste of money completely broken stopped working after one day"
+      },
+      "doc_b": {
+        "id": 3,
+        "lang": "fr",
+        "sentiment": "Positive",
+        "text": "produit excellente qualité fonctionne parfaitement je recommande vivement"
+      },
+      "cosine_similarity": 0.0,
+      "relationship": "Opposite sentiment"
+    },
+    {
+      "doc_a": {
+        "id": 2,
+        "lang": "ur",
+        "sentiment": "Negative",
+        "text": "terrible waste of money completely broken stopped working after one day"
+      },
+      "doc_b": {
+        "id": 4,
+        "lang": "fr",
+        "sentiment": "Negative",
+        "text": "horrible perte argent totalement cassé ne fonctionne pas du tout"
+      },
+      "cosine_similarity": 0.0,
+      "relationship": "Cross-sentiment / cross-topic"
+    },
+    {
+      "doc_a": {
+        "id": 3,
+        "lang": "fr",
+        "sentiment": "Positive",
+        "text": "produit excellente qualité fonctionne parfaitement je recommande vivement"
+      },
+      "doc_b": {
+        "id": 4,
+        "lang": "fr",
+        "sentiment": "Negative",
+        "text": "horrible perte argent totalement cassé ne fonctionne pas du tout"
+      },
+      "cosine_similarity": 0.0794,
+      "relationship": "Opposite sentiment"
+    }
+  ],
+  "sample_similarity_docs": [
+    {
+      "id": 0,
+      "lang": "ur",
+      "sentiment": "Positive",
+      "text": "great quality product works perfectly love it highly recommend"
+    },
+    {
+      "id": 1,
+      "lang": "ur",
+      "sentiment": "Positive",
+      "text": "excellent product works great very good quality and fast delivery"
+    },
+    {
+      "id": 2,
+      "lang": "ur",
+      "sentiment": "Negative",
+      "text": "terrible waste of money completely broken stopped working after one day"
+    },
+    {
+      "id": 3,
+      "lang": "fr",
+      "sentiment": "Positive",
+      "text": "produit excellente qualité fonctionne parfaitement je recommande vivement"
+    },
+    {
+      "id": 4,
+      "lang": "fr",
+      "sentiment": "Negative",
+      "text": "horrible perte argent totalement cassé ne fonctionne pas du tout"
+    }
+  ],
+  "translation_analysis": [
+    {
+      "original_fr": "Ce n'est pas le meilleur produit, mais il fonctionne correctement.",
+      "translated_en": "It is not the best product, but it works properly.",
+      "sentiment_fr": "Positive / Mild",
+      "sentiment_en": "Positive / Mild",
+      "linguistic_note": "French double-negation / restriction ('ce n'est pas... mais') requires preserving both 'ne' and 'pas' to prevent polarity inversion."
+    },
+    {
+      "original_fr": "Très déçu de la qualité, ne perdez pas votre argent.",
+      "translated_en": "Very disappointed with the quality, do not waste your money.",
+      "sentiment_fr": "Negative",
+      "sentiment_en": "Negative",
+      "linguistic_note": "Negation 'ne... pas' with imperatival sentiment aligns directly with Urdu 'do not waste'."
+    },
+    {
+      "original_fr": "Rien à redire, livraison rapide et produit impeccable.",
+      "translated_en": "Nothing to complain about, fast delivery and flawless product.",
+      "sentiment_fr": "Positive",
+      "sentiment_en": "Positive",
+      "linguistic_note": "French idiom 'Rien à redire' literally means 'nothing to re-say' which carries a strongly positive rating connotation."
+    }
+  ]
+}

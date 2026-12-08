@@ -1,0 +1,102 @@
+{
+  "Ground Truth": {
+    "Urdu (UR)": {
+      "total": 4631,
+      "positive": 2269,
+      "negative": 2362,
+      "neutral": 0,
+      "positive_pct": 49.0,
+      "negative_pct": 51.0,
+      "neutral_pct": 0.0
+    },
+    "French (FR)": {
+      "total": 4436,
+      "positive": 2176,
+      "negative": 2260,
+      "neutral": 0,
+      "positive_pct": 49.05,
+      "negative_pct": 50.95,
+      "neutral_pct": 0.0
+    }
+  },
+  "Logistic Regression": {
+    "Urdu (UR)": {
+      "total": 4631,
+      "positive": 2021,
+      "negative": 2180,
+      "neutral": 430,
+      "positive_pct": 43.64,
+      "negative_pct": 47.07,
+      "neutral_pct": 9.29
+    },
+    "French (FR)": {
+      "total": 4436,
+      "positive": 1956,
+      "negative": 2046,
+      "neutral": 434,
+      "positive_pct": 44.09,
+      "negative_pct": 46.12,
+      "neutral_pct": 9.78
+    }
+  },
+  "Linear Support Vector Machine": {
+    "Urdu (UR)": {
+      "total": 4631,
+      "positive": 2114,
+      "negative": 2271,
+      "neutral": 246,
+      "positive_pct": 45.65,
+      "negative_pct": 49.04,
+      "neutral_pct": 5.31
+    },
+    "French (FR)": {
+      "total": 4436,
+      "positive": 2011,
+      "negative": 2075,
+      "neutral": 350,
+      "positive_pct": 45.33,
+      "negative_pct": 46.78,
+      "neutral_pct": 7.89
+    }
+  },
+  "Multinomial Naive Bayes": {
+    "Urdu (UR)": {
+      "total": 4631,
+      "positive": 2096,
+      "negative": 2119,
+      "neutral": 416,
+      "positive_pct": 45.26,
+      "negative_pct": 45.76,
+      "neutral_pct": 8.98
+    },
+    "French (FR)": {
+      "total": 4436,
+      "positive": 1972,
+      "negative": 2034,
+      "neutral": 430,
+      "positive_pct": 44.45,
+      "negative_pct": 45.85,
+      "neutral_pct": 9.69
+    }
+  },
+  "Random Forest": {
+    "Urdu (UR)": {
+      "total": 4631,
+      "positive": 2148,
+      "negative": 2363,
+      "neutral": 120,
+      "positive_pct": 46.38,
+      "negative_pct": 51.03,
+      "neutral_pct": 2.59
+    },
+    "French (FR)": {
+      "total": 4436,
+      "positive": 1986,
+      "negative": 2338,
+      "neutral": 112,
+      "positive_pct": 44.77,
+      "negative_pct": 52.71,
+      "neutral_pct": 2.52
+    }
+  }
+}

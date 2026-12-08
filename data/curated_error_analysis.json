@@ -1,0 +1,46 @@
+[
+  {
+    "language": "Urdu",
+    "lang_code": "ur",
+    "type": "False Positive (Polite Complaint / Sarcasm)",
+    "original_text": "ڈیزائن بہت خوبصورت ہے اور میز پر اچھا لگتا ہے، لیکن دو گھنٹے بعد ہی چارج ہونا بند ہو گیا اور کسٹمر سروس نے کوئی مدد نہیں کی۔",
+    "true_sentiment": "Negative",
+    "predicted_sentiment": "Positive",
+    "model": "Logistic Regression (Selected)",
+    "confidence": "62.4%",
+    "why_misclassified": "Superficial positive Urdu adjectives ('خوبصورت', 'اچھا') carried high TF-IDF weight, overpowering the negative failure clause ('چارج ہونا بند ہو گیا', 'مدد نہیں کی')."
+  },
+  {
+    "language": "Urdu",
+    "lang_code": "ur",
+    "type": "False Negative (Overcoming Initial Problem)",
+    "original_text": "مجھے ڈر تھا کہ یہ بھی پچھلی خریداری کی طرح خراب ہو گا، لیکن یہ بالکل ٹھیک کام کرتا ہے اور میری توقعات سے بڑھ کر ہے۔",
+    "true_sentiment": "Positive",
+    "predicted_sentiment": "Negative",
+    "model": "Linear Support Vector Machine",
+    "confidence": "58.9%",
+    "why_misclassified": "The reviewer framed satisfaction by recounting a past bad experience. Negative Urdu tokens ('ڈر', 'خراب') shifted the linear hyperplane projection into the negative half-space."
+  },
+  {
+    "language": "French",
+    "lang_code": "fr",
+    "type": "False Positive (French Polite Dissatisfaction)",
+    "original_text": "Le produit est très beau et bien emballé, mais le câble interne est défectueux et ne charge rien. Déçu de la livraison.",
+    "true_sentiment": "Negative",
+    "predicted_sentiment": "Positive",
+    "model": "Multinomial Naive Bayes",
+    "confidence": "64.1%",
+    "why_misclassified": "Words like 'beau', 'bien', and 'emballé' carry high prior likelihoods in the Positive class for Naive Bayes, outweighing the single defect token 'défectueux'."
+  },
+  {
+    "language": "French",
+    "lang_code": "fr",
+    "type": "False Negative (French Idiomatic Satisfaction)",
+    "original_text": "Rien à signaler de mauvais. Aucun regret pour ce prix abordable, fait parfaitement son travail.",
+    "true_sentiment": "Positive",
+    "predicted_sentiment": "Negative",
+    "model": "Random Forest",
+    "confidence": "57.8%",
+    "why_misclassified": "The French phrase relies on double-negation words ('rien', 'aucun', 'mauvais') to express total satisfaction, which tree splits interpreted as negative indicators."
+  }
+]

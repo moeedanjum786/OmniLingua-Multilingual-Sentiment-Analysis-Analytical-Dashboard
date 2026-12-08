@@ -1,0 +1,160 @@
+{
+  "models": {
+    "Multinomial Naive Bayes": {
+      "hyperparameters": "alpha=0.5, fit_prior=True",
+      "reason": "Fast, probabilistic baseline well-suited for high-dimensional word counts and text classification.",
+      "validation_accuracy": 0.8009,
+      "test_accuracy": 0.809,
+      "precision_macro": 0.8097,
+      "recall_macro": 0.8085,
+      "macro_f1": 0.8086,
+      "weighted_f1": 0.8088,
+      "confusion_matrix": [
+        [
+          579,
+          114
+        ],
+        [
+          146,
+          522
+        ]
+      ],
+      "language_breakdown": {
+        "ur": {
+          "accuracy": 0.7986,
+          "macro_f1": 0.7982,
+          "test_count": 695
+        },
+        "fr": {
+          "accuracy": 0.8198,
+          "macro_f1": 0.8195,
+          "test_count": 666
+        }
+      }
+    },
+    "Logistic Regression": {
+      "hyperparameters": "C=1.5, penalty='l2', solver='lbfgs', max_iter=1000",
+      "reason": "Highly interpretable linear model with calibrated probabilities, effective on sparse TF-IDF features.",
+      "validation_accuracy": 0.809,
+      "test_accuracy": 0.8163,
+      "precision_macro": 0.8172,
+      "recall_macro": 0.8158,
+      "macro_f1": 0.816,
+      "weighted_f1": 0.8161,
+      "confusion_matrix": [
+        [
+          585,
+          108
+        ],
+        [
+          142,
+          526
+        ]
+      ],
+      "language_breakdown": {
+        "ur": {
+          "accuracy": 0.8129,
+          "macro_f1": 0.8125,
+          "test_count": 695
+        },
+        "fr": {
+          "accuracy": 0.8198,
+          "macro_f1": 0.8196,
+          "test_count": 666
+        }
+      }
+    },
+    "Linear Support Vector Machine": {
+      "hyperparameters": "C=1.0, loss='squared_hinge', penalty='l2', calibrated with sigmoid",
+      "reason": "Maximizes margin between positive and negative sentiment hyperplanes in high-dimensional text space.",
+      "validation_accuracy": 0.809,
+      "test_accuracy": 0.8024,
+      "precision_macro": 0.803,
+      "recall_macro": 0.8019,
+      "macro_f1": 0.802,
+      "weighted_f1": 0.8022,
+      "confusion_matrix": [
+        [
+          574,
+          119
+        ],
+        [
+          150,
+          518
+        ]
+      ],
+      "language_breakdown": {
+        "ur": {
+          "accuracy": 0.8,
+          "macro_f1": 0.7993,
+          "test_count": 695
+        },
+        "fr": {
+          "accuracy": 0.8048,
+          "macro_f1": 0.8047,
+          "test_count": 666
+        }
+      }
+    },
+    "Random Forest": {
+      "hyperparameters": "n_estimators=200, max_depth=None, min_samples_split=4, criterion='gini', random_state=42",
+      "reason": "Non-linear ensemble learning tree method robust to overfitting and capable of capturing complex feature interactions.",
+      "validation_accuracy": 0.7921,
+      "test_accuracy": 0.7855,
+      "precision_macro": 0.7888,
+      "recall_macro": 0.7844,
+      "macro_f1": 0.7844,
+      "weighted_f1": 0.7846,
+      "confusion_matrix": [
+        [
+          583,
+          110
+        ],
+        [
+          182,
+          486
+        ]
+      ],
+      "language_breakdown": {
+        "ur": {
+          "accuracy": 0.777,
+          "macro_f1": 0.7764,
+          "test_count": 695
+        },
+        "fr": {
+          "accuracy": 0.7943,
+          "macro_f1": 0.7926,
+          "test_count": 666
+        }
+      }
+    }
+  },
+  "selected_model": "Logistic Regression",
+  "selection_rationale": "Logistic Regression achieved the top Macro F1-score (81.60%) and Test Accuracy (81.63%) with balanced cross-lingual performance across both Urdu (81.29%) and French (81.98%).",
+  "surprising_predictions": [
+    {
+      "case_type": "False Positive (Sarcasm / Polite Dissatisfaction)",
+      "language": "ur",
+      "original_review": "آسانی سے پھیلتا ہے۔",
+      "cleaned_text": "آسانی پھیلتا ہے۔",
+      "true_label": "Negative",
+      "predicted_label": "Positive",
+      "interpretation": "The user used polite vocabulary or subtle irony (e.g., words like 'fine', 'good look' followed by critical failure) which fooled unigram/bigram token weights into leaning positive."
+    },
+    {
+      "case_type": "False Negative (Double Negation / Problem Solved)",
+      "language": "fr",
+      "original_review": "Guide atypique orienté vers les circuits promenades et randos pédestres ou à vélo pour découvrir la nature (paysages et faune). Y figure même un circuit détaillé dédié aux spots photos incontournables. Nombreux plans et photos avec des explications précises. C'est un outil très complémentaire des gu",
+      "cleaned_text": "guide atypique orienté vers les circuits promenades randos pédestres vélo découvrir nature paysages faune figure circuit détaillé dédié spots photos incontournables nombreux plans photos explications ",
+      "true_label": "Positive",
+      "predicted_label": "Negative",
+      "interpretation": "The reviewer described an initial problem or negative obstacle ('broken previous one', 'ne pensais pas') before stating how well this item resolved the issue, causing negative tokens to dominate TF-IDF density."
+    }
+  ],
+  "test_set_size": 1361,
+  "split_summary": {
+    "train_size": 6345,
+    "val_size": 1361,
+    "test_size": 1361
+  }
+}

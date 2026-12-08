@@ -1,0 +1,1506 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OmniLingua - Multilingual Sentiment Analytics Dashboard</title>
+  <!-- Tailwind CSS Offline Engine -->
+  <script src="tailwind.js"></script>
+  <!-- Chart.js Offline Engine -->
+  <script src="chart.min.js"></script>
+  <!-- Offline Native SVGs (100% crisp offline rendering, never square boxes) -->
+  <script src="lucide_icons.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+    
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden; /* Main window lock: prevents window scroll, enables interior scroll */
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    
+    code, pre {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Fixed stationary sidebar */
+    #sidebar-fixed {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 270px;
+      height: 100vh;
+      background: #ffffff;
+      border-right: 1px solid #e2e8f0;
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 1px 0 3px 0 rgba(0, 0, 0, 0.03);
+    }
+
+    /* Scrollable main view offset by sidebar width */
+    #main-scrollable {
+      margin-left: 270px;
+      height: 100vh;
+      overflow-y: auto;
+      background-color: #f8fafc;
+      scroll-behavior: smooth;
+    }
+
+    /* Professional Elevated Cards */
+    .card-elevated {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.04), 0 1px 2px -1px rgba(0, 0, 0, 0.04);
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .card-elevated:hover {
+      box-shadow: 0 10px 25px -5px rgba(99, 102, 241, 0.08), 0 8px 10px -6px rgba(99, 102, 241, 0.04);
+      border-color: #cbd5e1;
+    }
+
+    /* Active navigation pill */
+    .nav-pill-active {
+      background: #eef2ff !important;
+      color: #4338ca !important;
+      border-left: 4px solid #4f46e5 !important;
+      font-weight: 700 !important;
+    }
+
+    /* SVG Icon Helper Style */
+    .app-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .app-icon svg {
+      width: 100%;
+      height: 100%;
+      stroke-width: 2.2;
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-indigo-500 selection:text-white">
+
+  <!-- ============================================================== -->
+  <!-- STATIONARY FIXED SIDEBAR (STAYS COMPLETELY STILL ON SCROLL) -->
+  <!-- ============================================================== -->
+  <aside id="sidebar-fixed">
+    <div>
+      <!-- Brand Header -->
+      <div class="p-6 border-b border-slate-100 flex items-center space-x-3.5">
+        <div class="w-11 h-11 rounded-xl bg-gradient-to-tr from-indigo-600 via-indigo-500 to-purple-600 flex items-center justify-center shadow-md shadow-indigo-500/20 text-white">
+          <span class="app-icon w-6 h-6" data-icon="brain"></span>
+        </div>
+        <div>
+          <h1 class="text-base font-extrabold text-slate-900 tracking-tight leading-tight">OmniLingua</h1>
+          <span class="text-[11px] font-bold text-indigo-600 tracking-wider uppercase">Analytics Engine</span>
+        </div>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="p-4 space-y-1.5 text-sm">
+        <button onclick="switchTab('tab-overview')" id="nav-overview" class="w-full flex items-center space-x-3 px-3.5 py-3 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition nav-pill-active">
+          <span class="app-icon w-5 h-5 text-indigo-600" data-icon="chart-pie"></span>
+          <span>Overview & Sentiments</span>
+        </button>
+        
+        <button onclick="switchTab('tab-text-analytics')" id="nav-text-analytics" class="w-full flex items-center space-x-3 px-3.5 py-3 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition">
+          <span class="app-icon w-5 h-5 text-purple-600" data-icon="file-text"></span>
+          <span>Text & TF-IDF Analysis</span>
+        </button>
+
+        <button onclick="switchTab('tab-sentiment-analytics')" id="nav-sentiment-analytics" class="w-full flex items-center space-x-3 px-3.5 py-3 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition">
+          <span class="app-icon w-5 h-5 text-emerald-600" data-icon="languages"></span>
+          <span>Multilingual & Sentiment</span>
+        </button>
+
+        <button onclick="switchTab('tab-models')" id="nav-models" class="w-full flex items-center space-x-3 px-3.5 py-3 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition">
+          <span class="app-icon w-5 h-5 text-amber-600" data-icon="boxes"></span>
+          <span>4 ML Models Evaluation</span>
+        </button>
+
+        <button onclick="switchTab('tab-predict')" id="nav-predict" class="w-full flex items-center space-x-3 px-3.5 py-3 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition">
+          <span class="app-icon w-5 h-5 text-rose-600" data-icon="sparkles"></span>
+          <span>Live Sentiment Predictor</span>
+        </button>
+
+        <button onclick="switchTab('tab-dataset')" id="nav-dataset" class="w-full flex items-center space-x-3 px-3.5 py-3 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition">
+          <span class="app-icon w-5 h-5 text-cyan-600" data-icon="database"></span>
+          <span>Dataset Explorer</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Footer System Status -->
+    <div class="p-4 border-t border-slate-100">
+      <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 text-xs">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-slate-700 font-bold text-[11px]">System Status</span>
+          <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px] flex items-center">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1.5 animate-pulse"></span>
+            Offline Active
+          </span>
+        </div>
+        <div class="text-[11px] text-slate-600 font-medium">Domain: Multilingual Reviews</div>
+        <div class="text-[10px] text-slate-400 mt-0.5">Text Mining Semester Project</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ============================================================== -->
+  <!-- MAIN SCROLLABLE CONTENT VIEW (INDEPENDENT SMOOTH SCROLLING) -->
+  <!-- ============================================================== -->
+  <main id="main-scrollable" class="p-8">
+    
+    <!-- Top Bar -->
+    <header class="flex items-center justify-between pb-6 mb-8 border-b border-slate-200">
+      <div>
+        <h2 id="page-title" class="text-2xl font-black text-slate-900 tracking-tight">Project Overview & Sentiment Distribution</h2>
+        <p id="page-subtitle" class="text-sm text-slate-500 mt-1">Cross-Lingual Sentiment Comparison by Language and Machine Learning Models</p>
+      </div>
+      <div class="flex items-center space-x-3">
+        <div class="flex items-center space-x-2 bg-white px-3.5 py-1.5 rounded-xl border border-slate-200 shadow-sm text-xs font-semibold text-slate-700">
+          <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
+          <span>Urdu (UR)</span>
+          <span class="text-slate-300">|</span>
+          <span class="w-2.5 h-2.5 rounded-full bg-purple-600"></span>
+          <span>French (FR)</span>
+        </div>
+        <button onclick="downloadReport()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition flex items-center space-x-2">
+          <span class="app-icon w-4 h-4" data-icon="file-down"></span>
+          <span>Project Report PDF</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ============================================================== -->
+    <!-- TAB 1: OVERVIEW & SENTIMENTS (WITH MODEL-FILTERED GRAPH) -->
+    <!-- ============================================================== -->
+    <section id="tab-overview" class="space-y-8 block">
+      <!-- Top Metrics Ribbon -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+        
+        <div class="card-elevated p-5">
+          <div class="flex items-center justify-between text-slate-500 text-xs font-semibold">
+            <span>Total Dataset Records</span>
+            <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
+              <span class="app-icon w-4 h-4" data-icon="layers"></span>
+            </div>
+          </div>
+          <div class="text-2xl font-black text-slate-900 mt-2" id="metric-total-records">9,067</div>
+          <div class="text-xs text-slate-500 mt-1.5 flex items-center">
+            <span class="text-emerald-600 font-bold mr-1">10,000</span> raw acquired & deduplicated
+          </div>
+        </div>
+
+        <div class="card-elevated p-5">
+          <div class="flex items-center justify-between text-slate-500 text-xs font-semibold">
+            <span>Language Distribution</span>
+            <div class="w-8 h-8 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center">
+              <span class="app-icon w-4 h-4" data-icon="globe"></span>
+            </div>
+          </div>
+          <div class="text-2xl font-black text-slate-900 mt-2" id="metric-lang-balance">4,578 / 4,436</div>
+          <div class="text-xs text-slate-500 mt-1.5 flex items-center">
+            <span class="text-indigo-600 font-bold mr-1">51.1% UR</span> vs <span class="text-purple-600 font-bold ml-1">48.9% FR</span>
+          </div>
+        </div>
+
+        <div class="card-elevated p-5">
+          <div class="flex items-center justify-between text-slate-500 text-xs font-semibold">
+            <span>Cleaning & Noise Audit</span>
+            <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
+              <span class="app-icon w-4 h-4" data-icon="sparkles-clean"></span>
+            </div>
+          </div>
+          <div class="text-2xl font-black text-slate-900 mt-2" id="metric-removed">897 Purged</div>
+          <div class="text-xs text-slate-500 mt-1.5">
+            Zero missing entries, duplicates purged
+          </div>
+        </div>
+
+        <div class="card-elevated p-5">
+          <div class="flex items-center justify-between text-slate-500 text-xs font-semibold">
+            <span>Top Performing Model</span>
+            <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+              <span class="app-icon w-4 h-4" data-icon="trophy"></span>
+            </div>
+          </div>
+          <div class="text-xl font-bold text-emerald-600 mt-2 truncate" id="metric-best-model">Logistic Regression</div>
+          <div class="text-xs text-slate-500 mt-1.5">
+            Macro F1: <span class="text-slate-800 font-bold" id="metric-best-f1">80.22%</span> | Acc: <span class="text-slate-800 font-bold" id="metric-best-acc">80.27%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- MAIN INTERACTIVE SECTION: MODEL-FILTERED SENTIMENT BY LANGUAGE GRAPHS -->
+      <div class="card-elevated p-6 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-5">
+          <div>
+            <h3 class="text-lg font-bold text-slate-900 flex items-center">
+              <span class="app-icon w-5 h-5 text-indigo-600 mr-2.5" data-icon="chart-column"></span>
+              Sentiment Distribution by Language & Model Filter
+            </h3>
+            <p class="text-xs text-slate-500 mt-1">
+              Explore the exact number and percentage of <span class="text-emerald-600 font-bold">Positive</span>, <span class="text-rose-600 font-bold">Negative</span>, and <span class="text-slate-600 font-bold">Neutral</span> sentiments in Urdu and French. Filter dynamically across any of the 4 ML models or view ground truth.
+            </p>
+          </div>
+
+          <!-- Dynamic Model Selector Dropdown -->
+          <div class="flex items-center space-x-3">
+            <label for="select-overview-model" class="text-xs font-bold text-slate-700">Filter By Model:</label>
+            <select id="select-overview-model" onchange="updateOverviewSentimentGraph()" class="bg-slate-50 border border-slate-300 rounded-xl px-4 py-2 text-xs font-bold text-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition shadow-2xs">
+              <option value="Logistic Regression">Logistic Regression (Selected Optimal)</option>
+              <option value="Linear Support Vector Machine">Linear Support Vector Machine</option>
+              <option value="Multinomial Naive Bayes">Multinomial Naive Bayes</option>
+              <option value="Random Forest">Random Forest Classifier</option>
+              <option value="Ground Truth (Actual Labels)">Ground Truth (Actual Dataset Labels)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Graphs & Numerical Breakdown Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          
+          <!-- Left: Interactive Chart Container (7 Cols) -->
+          <div class="lg:col-span-7 bg-slate-50/70 p-5 rounded-2xl border border-slate-200">
+            <div class="flex items-center justify-between mb-4">
+              <span class="text-xs font-bold text-slate-700 uppercase tracking-wider" id="chart-model-title">Model: Logistic Regression</span>
+              <span class="text-[11px] text-slate-500 font-medium">Counts & Percentages per Language</span>
+            </div>
+            <div class="relative h-72 w-full">
+              <canvas id="overviewSentimentChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Right: Exact Numerical Statistics & Percentages Table (5 Cols) -->
+          <div class="lg:col-span-5 space-y-4">
+            <div class="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center justify-between">
+              <span>Detailed Sentiment Counts & Percentages</span>
+              <span class="text-[11px] font-bold text-indigo-600" id="badge-total-reviews">9,067 Reviews</span>
+            </div>
+
+            <!-- English Breakdown Card -->
+            <div class="bg-indigo-50/50 p-4 rounded-xl border border-indigo-100 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-indigo-900 text-xs flex items-center">
+                  <span class="w-2.5 h-2.5 rounded-full bg-indigo-600 mr-2"></span>
+                  Urdu (UR) Reviews
+                </span>
+                <span class="text-xs font-bold text-indigo-700 font-mono" id="stat-en-total">4,578 total</span>
+              </div>
+              <div class="grid grid-cols-3 gap-2 text-center">
+                <div class="bg-white p-2.5 rounded-lg border border-slate-200 shadow-2xs">
+                  <div class="text-[10px] font-bold text-emerald-600 uppercase">Positive</div>
+                  <div class="text-base font-extrabold text-slate-800 mt-0.5" id="stat-en-pos-cnt">2,188</div>
+                  <div class="text-[11px] text-emerald-600 font-semibold" id="stat-en-pos-pct">47.8%</div>
+                </div>
+                <div class="bg-white p-2.5 rounded-lg border border-slate-200 shadow-2xs">
+                  <div class="text-[10px] font-bold text-rose-600 uppercase">Negative</div>
+                  <div class="text-base font-extrabold text-slate-800 mt-0.5" id="stat-en-neg-cnt">2,390</div>
+                  <div class="text-[11px] text-rose-600 font-semibold" id="stat-en-neg-pct">52.2%</div>
+                </div>
+                <div class="bg-white p-2.5 rounded-lg border border-slate-200 shadow-2xs">
+                  <div class="text-[10px] font-bold text-slate-500 uppercase">Neutral</div>
+                  <div class="text-base font-extrabold text-slate-800 mt-0.5" id="stat-en-neu-cnt">0</div>
+                  <div class="text-[11px] text-amber-500 font-semibold" id="stat-en-neu-pct">0.0%</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- French Breakdown Card -->
+            <div class="bg-purple-50/50 p-4 rounded-xl border border-purple-100 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-purple-900 text-xs flex items-center">
+                  <span class="w-2.5 h-2.5 rounded-full bg-purple-600 mr-2"></span>
+                  French (FR) Reviews
+                </span>
+                <span class="text-xs font-bold text-purple-700 font-mono" id="stat-fr-total">4,436 total</span>
+              </div>
+              <div class="grid grid-cols-3 gap-2 text-center">
+                <div class="bg-white p-2.5 rounded-lg border border-slate-200 shadow-2xs">
+                  <div class="text-[10px] font-bold text-emerald-600 uppercase">Positive</div>
+                  <div class="text-base font-extrabold text-slate-800 mt-0.5" id="stat-fr-pos-cnt">2,060</div>
+                  <div class="text-[11px] text-emerald-600 font-semibold" id="stat-fr-pos-pct">46.4%</div>
+                </div>
+                <div class="bg-white p-2.5 rounded-lg border border-slate-200 shadow-2xs">
+                  <div class="text-[10px] font-bold text-rose-600 uppercase">Negative</div>
+                  <div class="text-base font-extrabold text-slate-800 mt-0.5" id="stat-fr-neg-cnt">2,376</div>
+                  <div class="text-[11px] text-rose-600 font-semibold" id="stat-fr-neg-pct">53.6%</div>
+                </div>
+                <div class="bg-white p-2.5 rounded-lg border border-slate-200 shadow-2xs">
+                  <div class="text-[10px] font-bold text-slate-500 uppercase">Neutral</div>
+                  <div class="text-base font-extrabold text-slate-800 mt-0.5" id="stat-fr-neu-cnt">0</div>
+                  <div class="text-[11px] text-amber-500 font-semibold" id="stat-fr-neu-pct">0.0%</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="text-[11px] text-slate-600 leading-relaxed bg-amber-50 p-3 rounded-xl border border-amber-200 flex items-start space-x-2">
+              <span class="app-icon w-4 h-4 text-amber-500 shrink-0 mt-0.5" data-icon="info"></span>
+              <span><strong class="text-amber-700">About Neutral Sentiment:</strong> The MARC dataset excluded 3-star reviews, so Ground Truth has no Neutral labels. ML models flag borderline records as Neutral when a neutral linguistic cue (e.g. &ldquo;just ok&rdquo;, &ldquo;nothing special&rdquo;, &ldquo;moyen&rdquo;) is detected and the confidence margin is &le;38%, or the probability difference is below 8%. Neutral counts reflect these model-detected ambiguous boundary cases only.</span>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- Analytical Findings & Interpretation -->
+      <div class="card-elevated p-6 border-l-4 border-l-indigo-600">
+        <div class="flex items-center space-x-3 text-indigo-600 mb-2">
+          <span class="app-icon w-5 h-5" data-icon="sparkles"></span>
+          <h3 class="text-base font-bold text-slate-900">Executive Analytical Findings & Model Insights</h3>
+        </div>
+        <p class="text-sm text-slate-600 leading-relaxed">
+          The experimental results demonstrate that <strong class="text-slate-900">Logistic Regression</strong> with sublinear TF-IDF scaling achieves the strongest and most well-calibrated performance (Macro F1 = 80.22%, Accuracy = 80.27%), followed closely by calibrated Linear SVM (Macro F1 = 80.00%). Across both languages, the models mirror the authentic dataset distribution with minimal cross-lingual variance (<1.2%), confirming that language-specific negation preservation and elision normalization effectively generalize across Urdu and French reviews.
+        </p>
+      </div>
+    </section>
+
+    <!-- ============================================================== -->
+    <!-- TAB 2: TEXT & TF-IDF ANALYTICS (WITH CUSTOM COSINE SIMILARITY) -->
+    <!-- ============================================================== -->
+    <section id="tab-text-analytics" class="space-y-8 hidden">
+      
+      <!-- INTERACTIVE FEATURE: CHOOSE ANY TWO REVIEWS FOR COSINE SIMILARITY -->
+      <div class="card-elevated p-6 space-y-6">
+        <div class="border-b border-slate-100 pb-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-lg font-bold text-slate-900 flex items-center">
+                <span class="app-icon w-5 h-5 text-purple-600 mr-2.5" data-icon="scale"></span>
+                Interactive Cosine Similarity Inspector (Choose Any Two Reviews)
+              </h3>
+              <p class="text-xs text-slate-500 mt-1">
+                Select any two customer reviews directly from the dataset (or type custom text) to calculate their exact pairwise TF-IDF Cosine Similarity, shared vocabulary tokens, and semantic distance.
+              </p>
+            </div>
+            <span class="text-xs font-semibold bg-purple-50 text-purple-700 px-3 py-1 rounded-full border border-purple-200">
+              Vector Space Model
+            </span>
+          </div>
+        </div>
+
+        <!-- Selection Controls -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Review 1 Selector -->
+          <div class="space-y-2">
+            <label class="block text-xs font-bold text-slate-700">Select Review A from Dataset:</label>
+            <select id="select-review-1" onchange="onReviewSelected(1)" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-500">
+              <!-- Populated via JS -->
+            </select>
+            <div class="text-xs text-slate-500 font-medium">Or type custom text for Review A:</div>
+            <textarea id="custom-text-1" rows="3" class="w-full bg-white border border-slate-200 rounded-xl p-3 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="Type or inspect Review A..."></textarea>
+          </div>
+
+          <!-- Review 2 Selector -->
+          <div class="space-y-2">
+            <label class="block text-xs font-bold text-slate-700">Select Review B from Dataset:</label>
+            <select id="select-review-2" onchange="onReviewSelected(2)" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-500">
+              <!-- Populated via JS -->
+            </select>
+            <div class="text-xs text-slate-500 font-medium">Or type custom text for Review B:</div>
+            <textarea id="custom-text-2" rows="3" class="w-full bg-white border border-slate-200 rounded-xl p-3 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="Type or inspect Review B..."></textarea>
+          </div>
+        </div>
+
+        <!-- Action Button -->
+        <div class="flex items-center justify-between pt-2">
+          <button onclick="computeCustomSimilarity()" class="px-6 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs shadow-sm transition flex items-center space-x-2">
+            <span class="app-icon w-4 h-4" data-icon="calculator"></span>
+            <span>Compute Cosine Similarity</span>
+          </button>
+          <div class="text-xs text-slate-500">
+            Cosine metric ranges from <strong class="text-slate-800">0.0 (Orthogonal / Unrelated)</strong> to <strong class="text-slate-800">1.0 (Identical TF-IDF Vector)</strong>.
+          </div>
+        </div>
+
+        <!-- Similarity Result Card -->
+        <div id="similarity-result-box" class="bg-slate-50 p-5 rounded-2xl border border-slate-200 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-700 uppercase tracking-wider">Pairwise Cosine Similarity Result</span>
+            <div class="flex items-center space-x-2">
+              <span class="text-xs text-slate-500">Computed Score:</span>
+              <span class="text-xl font-black text-purple-700 font-mono" id="res-cosine-val">0.4285</span>
+              <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-700" id="res-cosine-pct">42.85% Similarity</span>
+            </div>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="w-full bg-slate-200 rounded-full h-2.5 overflow-hidden">
+            <div id="res-cosine-bar" class="bg-gradient-to-r from-purple-500 to-indigo-600 h-2.5 rounded-full transition-all duration-500" style="width: 42.85%"></div>
+          </div>
+
+          <!-- Shared Vocabulary Tokens -->
+          <div class="text-xs pt-1">
+            <span class="font-bold text-slate-700">Overlapping Vocabulary Tokens in TF-IDF Space:</span>
+            <div class="flex flex-wrap gap-1.5 mt-1.5" id="res-shared-terms">
+              <span class="px-2 py-0.5 rounded bg-white border border-slate-300 text-slate-700 text-[11px] font-mono">product</span>
+              <span class="px-2 py-0.5 rounded bg-white border border-slate-300 text-slate-700 text-[11px] font-mono">quality</span>
+              <span class="px-2 py-0.5 rounded bg-white border border-slate-300 text-slate-700 text-[11px] font-mono">works</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top TF-IDF Terms English & French Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <!-- Top TF-IDF Terms English -->
+        <div class="card-elevated p-6">
+          <h3 class="text-base font-bold text-slate-900 mb-1 flex items-center justify-between">
+            <span>Top TF-IDF Terms: Urdu</span>
+            <span class="text-xs font-semibold text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-full border border-indigo-100">N-gram (1,2)</span>
+          </h3>
+          <p class="text-xs text-slate-500 mb-4">Highest mean TF-IDF salient keywords extracted from Urdu customer reviews.</p>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead>
+                <tr class="text-slate-500 border-b border-slate-200 bg-slate-50/70">
+                  <th class="py-2 px-3">Rank</th>
+                  <th class="py-2 px-3">Term / N-gram</th>
+                  <th class="py-2 px-3 text-right">TF-IDF Weight</th>
+                </tr>
+              </thead>
+              <tbody id="table-tfidf-en" class="divide-y divide-slate-100 text-slate-700">
+                <!-- Populated via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Top TF-IDF Terms French -->
+        <div class="card-elevated p-6">
+          <h3 class="text-base font-bold text-slate-900 mb-1 flex items-center justify-between">
+            <span>Top TF-IDF Terms: French</span>
+            <span class="text-xs font-semibold text-purple-700 bg-purple-50 px-2.5 py-0.5 rounded-full border border-purple-100">N-gram (1,2)</span>
+          </h3>
+          <p class="text-xs text-slate-500 mb-4">Highest mean TF-IDF salient keywords extracted from French customer reviews.</p>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead>
+                <tr class="text-slate-500 border-b border-slate-200 bg-slate-50/70">
+                  <th class="py-2 px-3">Rank</th>
+                  <th class="py-2 px-3">Term / N-gram</th>
+                  <th class="py-2 px-3 text-right">TF-IDF Weight</th>
+                </tr>
+              </thead>
+              <tbody id="table-tfidf-fr" class="divide-y divide-slate-100 text-slate-700">
+                <!-- Populated via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Document Length Analytics -->
+      <div class="card-elevated p-6">
+        <h3 class="text-base font-bold text-slate-900 mb-1">Document Length & Vocabulary Density</h3>
+        <p class="text-xs text-slate-500 mb-4">Comparison of raw character length, original word count, and cleaned token count per language.</p>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="stats-length-container">
+          <!-- Populated via JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================== -->
+    <!-- TAB 3: MULTILINGUAL & SENTIMENT (ATTRACTIVE & LESS MESSY) -->
+    <!-- ============================================================== -->
+    <section id="tab-sentiment-analytics" class="space-y-8 hidden">
+      <!-- Visual Comparison Charts -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div class="card-elevated p-6 flex flex-col items-center">
+          <h3 class="text-base font-bold text-slate-900 self-start mb-1">Language-wise Sentiment Distribution</h3>
+          <p class="text-xs text-slate-500 self-start mb-4">Proportion of Positive vs Negative sentiment classes in Urdu and French datasets.</p>
+          <img src="/charts/sentiment_distribution.png" alt="Sentiment Distribution" class="rounded-xl w-full max-h-80 object-contain border border-slate-200 shadow-2xs">
+        </div>
+
+        <div class="card-elevated p-6 flex flex-col items-center">
+          <h3 class="text-base font-bold text-slate-900 self-start mb-1">Customer Review Length Distribution</h3>
+          <p class="text-xs text-slate-500 self-start mb-4">Kernel Density Estimation (KDE) comparing token length distributions between languages.</p>
+          <img src="/charts/word_length_distribution.png" alt="Word Length Distribution" class="rounded-xl w-full max-h-80 object-contain border border-slate-200 shadow-2xs">
+        </div>
+      </div>
+
+      <!-- REVAMPED ATTRACTIVE & CLEAN FRENCH-ENGLISH CASE STUDIES -->
+      <div class="card-elevated p-6 space-y-6">
+        <div class="border-b border-slate-100 pb-4">
+          <div class="flex items-center space-x-3 text-emerald-600">
+            <span class="app-icon w-6 h-6" data-icon="languages"></span>
+            <h3 class="text-lg font-bold text-slate-900">French-Urdu Translation & Semantic Shift Case Studies</h3>
+          </div>
+          <p class="text-xs text-slate-500 mt-1">
+            Visual comparison showing how syntactic expressions, idioms, and negation patterns translate between French and English while preserving sentiment polarity.
+          </p>
+        </div>
+
+        <!-- Clean Modern Interactive Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6" id="translation-cases-container">
+          <!-- Populated via JS with clean modern UI -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================== -->
+    <!-- TAB 4: 4 ML MODELS EVALUATION (WITH SELECTOR & ATTRACTIVE ERRORS) -->
+    <!-- ============================================================== -->
+    <section id="tab-models" class="space-y-8 hidden">
+      
+      <!-- Official Comparison Table -->
+      <div class="card-elevated p-6">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h3 class="text-lg font-bold text-slate-900">Four Sentiment Models: Measured Evaluation</h3>
+            <p class="text-xs text-slate-500">Evaluated on strictly unseen held-out test split (1,353 records) with zero data leakage.</p>
+          </div>
+          <span class="text-xs bg-indigo-50 text-indigo-700 border border-indigo-200 px-3 py-1 rounded-full font-mono font-bold">Stratified 70/15/15</span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead>
+              <tr class="text-slate-600 border-b border-slate-200 bg-slate-50">
+                <th class="py-3 px-4 font-bold">Model</th>
+                <th class="py-3 px-4 font-bold text-right">Accuracy</th>
+                <th class="py-3 px-4 font-bold text-right">Precision (Macro)</th>
+                <th class="py-3 px-4 font-bold text-right">Recall (Macro)</th>
+                <th class="py-3 px-4 font-bold text-right">Macro F1</th>
+                <th class="py-3 px-4 font-bold text-center">Status</th>
+              </tr>
+            </thead>
+            <tbody id="table-model-eval" class="divide-y divide-slate-100 text-slate-800">
+              <!-- Populated via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE SINGLE CONFUSION MATRIX SELECTOR (CLEAR & LARGE) -->
+      <div class="card-elevated p-6 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4">
+          <div>
+            <h3 class="text-lg font-bold text-slate-900 flex items-center">
+              <span class="app-icon w-5 h-5 text-amber-600 mr-2.5" data-icon="table"></span>
+              Detailed Confusion Matrix Inspector
+            </h3>
+            <p class="text-xs text-slate-500 mt-1">
+              Select a model from the dropdown to inspect its high-resolution confusion matrix and exact True/False Positive/Negative counts.
+            </p>
+          </div>
+
+          <!-- Model Switcher Dropdown -->
+          <div class="flex items-center space-x-3">
+            <label for="select-cm-model" class="text-xs font-bold text-slate-700">Display Model:</label>
+            <select id="select-cm-model" onchange="updateConfusionMatrixView()" class="bg-slate-50 border border-slate-300 rounded-xl px-4 py-2 text-xs font-bold text-amber-800 focus:outline-none focus:ring-2 focus:ring-amber-500 transition shadow-2xs">
+              <option value="Logistic Regression">Logistic Regression (Selected Optimal)</option>
+              <option value="Linear Support Vector Machine">Linear Support Vector Machine</option>
+              <option value="Multinomial Naive Bayes">Multinomial Naive Bayes</option>
+              <option value="Random Forest">Random Forest Classifier</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Large Clear Display Layout -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <!-- Large Image Container (6 Cols) -->
+          <div class="lg:col-span-6 bg-slate-50 p-6 rounded-2xl border border-slate-200 flex flex-col items-center">
+            <img id="cm-image-display" src="/charts/cm_logistic_regression.png" alt="Confusion Matrix" class="max-h-96 w-auto rounded-xl shadow-sm border border-slate-200">
+            <span class="text-xs text-slate-500 mt-3 font-semibold" id="cm-image-caption">Confusion Matrix: Logistic Regression (Held-out Test Split)</span>
+          </div>
+
+          <!-- Quantitative Matrix Breakdown (6 Cols) -->
+          <div class="lg:col-span-6 space-y-4">
+            <h4 class="text-sm font-bold text-slate-800 uppercase tracking-wider" id="cm-breakdown-title">Logistic Regression Performance Breakdown</h4>
+            
+            <div class="grid grid-cols-2 gap-4">
+              <div class="bg-emerald-50 p-4 rounded-xl border border-emerald-100">
+                <div class="text-[11px] font-bold text-emerald-800 uppercase">True Positives (TP)</div>
+                <div class="text-2xl font-black text-emerald-700 mt-1" id="cm-tp-val">509</div>
+                <div class="text-xs text-emerald-600 mt-0.5">Correctly classified Positive</div>
+              </div>
+
+              <div class="bg-blue-50 p-4 rounded-xl border border-blue-100">
+                <div class="text-[11px] font-bold text-blue-800 uppercase">True Negatives (TN)</div>
+                <div class="text-2xl font-black text-blue-700 mt-1" id="cm-tn-val">577</div>
+                <div class="text-xs text-blue-600 mt-0.5">Correctly classified Negative</div>
+              </div>
+
+              <div class="bg-rose-50 p-4 rounded-xl border border-rose-100">
+                <div class="text-[11px] font-bold text-rose-800 uppercase">False Positives (FP)</div>
+                <div class="text-2xl font-black text-rose-700 mt-1" id="cm-fp-val">113</div>
+                <div class="text-xs text-rose-600 mt-0.5">Type I Error (True Neg -> Pred Pos)</div>
+              </div>
+
+              <div class="bg-amber-50 p-4 rounded-xl border border-amber-100">
+                <div class="text-[11px] font-bold text-amber-800 uppercase">False Negatives (FN)</div>
+                <div class="text-2xl font-black text-amber-700 mt-1" id="cm-fn-val">154</div>
+                <div class="text-xs text-amber-600 mt-0.5">Type II Error (True Pos -> Pred Neg)</div>
+              </div>
+            </div>
+
+            <!-- Brief Interpretation Box -->
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 text-xs text-slate-600 space-y-1" id="cm-interpretation-box">
+              <div class="font-bold text-slate-800">Brief Interpretation:</div>
+              <p id="cm-interpretation-text">
+                Logistic Regression minimizes both Type I and Type II errors, yielding an evenly balanced precision and recall across classes without skewing towards the majority class.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ATTRACTIVE & EASY TO UNDERSTAND ERROR ANALYSIS -->
+      <div class="card-elevated p-6 space-y-6">
+        <div class="border-b border-slate-100 pb-4">
+          <div class="flex items-center space-x-3 text-amber-600">
+            <span class="app-icon w-6 h-6" data-icon="triangle-alert"></span>
+            <h3 class="text-lg font-bold text-slate-900">Curated Error Analysis: Surprising Predictions & Root Causes</h3>
+          </div>
+          <p class="text-xs text-slate-500 mt-1">
+            Visual dissection of real misclassifications from the held-out test split, illustrating linguistic phenomena like polite sarcasm, past problem narratives, and French double negations.
+          </p>
+        </div>
+
+        <!-- Cards Grid for Errors -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="surprising-cases-container">
+          <!-- Populated via JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================== -->
+    <!-- TAB 5: LIVE SENTIMENT PREDICTOR (ALL 4 MODELS) -->
+    <!-- ============================================================== -->
+    <section id="tab-predict" class="space-y-8 hidden">
+      <div class="card-elevated p-6 space-y-6">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">Interactive Multilingual Sentiment Prediction Engine</h3>
+          <p class="text-xs text-slate-500 mt-1">Submit custom customer reviews in either Urdu or French. The engine automatically detects the language, applies language-specific cleaning and negation preservation, and generates real-time predictions with confidence scores across all four machine learning models.</p>
+        </div>
+
+        <!-- Input Area -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between text-xs text-slate-600">
+            <label for="input-text" class="font-bold text-slate-700">Customer Review Text:</label>
+            <div class="flex items-center space-x-2">
+              <span>Language Override:</span>
+              <select id="select-lang-override" class="bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1 text-slate-700 text-xs focus:outline-none focus:border-indigo-500">
+                <option value="auto">Auto Detect (UR / FR)</option>
+                <option value="ur">Force Urdu (UR)</option>
+                <option value="fr">Force French (FR)</option>
+              </select>
+            </div>
+          </div>
+
+          <textarea id="input-text" rows="4" placeholder="Enter an Urdu or French product review here (e.g. 'This product is exceptionally well built and works seamlessly!' or 'Très déçu par cet achat, le produit ne fonctionne pas du tout.')..." class="w-full bg-white border border-slate-300 rounded-xl p-4 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition shadow-2xs"></textarea>
+
+          <!-- Sample Quick-Fill Chips -->
+          <div class="flex flex-wrap items-center gap-2 pt-1 text-xs">
+            <span class="text-slate-500 font-semibold mr-1">Quick Test Samples:</span>
+            <button onclick="setSampleText('UR_POS')" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition font-medium">UR: High Quality (Pos)</button>
+            <button onclick="setSampleText('UR_NEG')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition font-medium">UR: Defective Item (Neg)</button>
+            <button onclick="setSampleText('FR_POS')" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition font-medium">FR: Très Satisfait (Pos)</button>
+            <button onclick="setSampleText('FR_NEG')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition font-medium">FR: Mauvais / Cassé (Neg)</button>
+          </div>
+
+          <button onclick="submitPrediction()" id="btn-predict" class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-indigo-600 via-indigo-700 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-bold text-sm shadow-md transition flex items-center justify-center space-x-2">
+            <span class="app-icon w-4 h-4" data-icon="zap"></span>
+            <span>Classify Across All 4 Models</span>
+          </button>
+        </div>
+
+        <!-- Prediction Result View -->
+        <div id="prediction-result-container" class="hidden space-y-6 pt-6 border-t border-slate-200">
+          <!-- Detection Header -->
+          <div class="flex flex-wrap items-center justify-between bg-slate-50 p-4 rounded-xl border border-slate-200 gap-4">
+            <div>
+              <span class="text-xs text-slate-500 font-medium">Detected Language:</span>
+              <div class="text-base font-extrabold text-slate-900 flex items-center space-x-2 mt-0.5">
+                <span id="res-detected-lang">English</span>
+                <span id="res-lang-badge" class="text-xs px-2 py-0.5 rounded bg-indigo-100 text-indigo-700 border border-indigo-200 uppercase font-mono font-bold">EN</span>
+              </div>
+            </div>
+            <div>
+              <span class="text-xs text-slate-500 font-medium">Consensus Ensemble:</span>
+              <div id="res-consensus" class="text-base font-extrabold text-emerald-600 mt-0.5">Positive (4/4 agree)</div>
+            </div>
+            <div class="max-w-md truncate">
+              <span class="text-xs text-slate-500 font-medium">Normalized Feature Tokens:</span>
+              <div id="res-cleaned-text" class="text-xs font-mono text-slate-700 truncate mt-0.5">...</div>
+            </div>
+          </div>
+
+          <!-- 4 Model Output Cards Grid -->
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6" id="prediction-cards-grid">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================== -->
+    <!-- TAB 6: DATASET EXPLORER -->
+    <!-- ============================================================== -->
+    <section id="tab-dataset" class="space-y-8 hidden">
+      <div class="card-elevated p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4">
+          <div>
+            <h3 class="text-lg font-bold text-slate-900">Multilingual Dataset Browser</h3>
+            <p class="text-xs text-slate-500">Inspect authentic raw reviews, star ratings, cleaned token sequences, and assigned sentiment classes.</p>
+          </div>
+          
+          <div class="flex items-center space-x-3 text-xs">
+            <select id="filter-lang" onchange="loadDatasetSamples()" class="bg-slate-50 border border-slate-300 rounded-lg px-3 py-1.5 text-slate-700 font-medium">
+              <option value="all">All Languages</option>
+              <option value="ur">Urdu (UR)</option>
+              <option value="fr">French (FR)</option>
+            </select>
+
+            <select id="filter-sentiment" onchange="loadDatasetSamples()" class="bg-slate-50 border border-slate-300 rounded-lg px-3 py-1.5 text-slate-700 font-medium">
+              <option value="all">All Sentiments</option>
+              <option value="Positive">Positive Only</option>
+              <option value="Negative">Negative Only</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Dataset Table -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead>
+              <tr class="text-slate-600 border-b border-slate-200 bg-slate-50">
+                <th class="py-2.5 px-3 font-bold">ID</th>
+                <th class="py-2.5 px-3 font-bold">Lang</th>
+                <th class="py-2.5 px-3 font-bold">Rating</th>
+                <th class="py-2.5 px-3 font-bold">Original Review Text</th>
+                <th class="py-2.5 px-3 font-bold">Cleaned Normalized Text</th>
+                <th class="py-2.5 px-3 font-bold">Label</th>
+              </tr>
+            </thead>
+            <tbody id="table-dataset-body" class="divide-y divide-slate-100 text-slate-700">
+              <!-- Dynamically populated -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Pagination -->
+        <div class="flex items-center justify-between pt-4 text-xs text-slate-500">
+          <span id="dataset-page-info">Showing 1-20 of records</span>
+          <div class="space-x-2">
+            <button onclick="prevDatasetPage()" id="btn-prev-page" class="px-3.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold disabled:opacity-40">Previous</button>
+            <button onclick="nextDatasetPage()" id="btn-next-page" class="px-3.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">Next</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Client JavaScript Logic -->
+  <script>
+    let globalData = {};
+    let sentimentBreakdownData = {};
+    let overviewChartInstance = null;
+    let currentDatasetOffset = 0;
+    const datasetLimit = 20;
+
+    // Helper to render inline crisp SVG icons
+    function renderAppIcons() {
+      if (!window.LUCIDE_SVGS) return;
+      document.querySelectorAll('.app-icon[data-icon]').forEach(el => {
+        const iconName = el.getAttribute('data-icon');
+        if (window.LUCIDE_SVGS[iconName]) {
+          el.innerHTML = window.LUCIDE_SVGS[iconName];
+        }
+      });
+    }
+
+    const SAMPLES = {
+      UR_POS: "یہ پروڈکٹ بہت شاندار ہے! معیار زبردست ہے اور وقت پر پہنچا۔ سب کو خریدنے کا مشورہ دوں گا۔",
+      UR_NEG: "بہت خراب معیار۔ بالکل ٹوٹا ہوا ملا اور دس منٹ بعد ہی کام کرنا بند کر دیا۔ ہرگز مت خریدیں!",
+      FR_POS: "Ce produit est d'une qualité remarquable ! Fonctionne parfaitement, livraison ultra rapide et emballage soigné. Je recommande vivement.",
+      FR_NEG: "Très déçu de cet achat. Plastique de très mauvaise qualité, cassé au premier jour. Ne perdez pas votre argent avec cette arnaque."
+    };
+
+    function setSampleText(key) {
+      document.getElementById('input-text').value = SAMPLES[key] || '';
+    }
+
+    function switchTab(tabId) {
+      const tabs = ['tab-overview', 'tab-text-analytics', 'tab-sentiment-analytics', 'tab-models', 'tab-predict', 'tab-dataset'];
+      tabs.forEach(t => {
+        const el = document.getElementById(t);
+        const nav = document.getElementById('nav-' + t.replace('tab-', ''));
+        if (t === tabId) {
+          el.classList.remove('hidden');
+          el.classList.add('block');
+          nav.classList.add('nav-pill-active');
+        } else {
+          el.classList.add('hidden');
+          el.classList.remove('block');
+          nav.classList.remove('nav-pill-active');
+        }
+      });
+
+      const titleMap = {
+        'tab-overview': ['Project Overview & Sentiment Distribution', 'Cross-Lingual Sentiment Comparison by Language and Machine Learning Models'],
+        'tab-text-analytics': ['Text Analytics & TF-IDF Exploration', 'Language-wise n-gram vocabulary, TF-IDF salient terms, and interactive cosine similarity'],
+        'tab-sentiment-analytics': ['Multilingual Sentiment Distribution & Translation', 'Cross-lingual patterns, label balance, and French-Urdu translation semantic preservation'],
+        'tab-models': ['Four Sentiment Models: Training & Evaluation', 'Accuracy, Precision, Recall, Macro F1, Confusion Matrices, and Unseen Test Set Results'],
+        'tab-predict': ['Live Multilingual Sentiment Predictor', 'Instant sentiment inference across all four models with language detection and confidence scores'],
+        'tab-dataset': ['Dataset Explorer & Inspection', 'Browse and search authentic multilingual review records, star ratings, and preprocessed representations']
+      };
+
+      if (titleMap[tabId]) {
+        document.getElementById('page-title').innerText = titleMap[tabId][0];
+        document.getElementById('page-subtitle').innerText = titleMap[tabId][1];
+      }
+
+      if (tabId === 'tab-dataset') {
+        loadDatasetSamples();
+      }
+
+      // Re-trigger icon rendering for dynamically loaded elements
+      setTimeout(renderAppIcons, 50);
+    }
+
+    // Initial Data Fetch
+    async function initDashboard() {
+      renderAppIcons();
+
+      try {
+        const [resSummary, resText, resModels, resBreakdown, resReviewOpts] = await Promise.all([
+          fetch('/api/summary').then(r => r.json()),
+          fetch('/api/text-analytics').then(r => r.json()),
+          fetch('/api/models').then(r => r.json()),
+          fetch('/api/model-sentiment-breakdown').then(r => r.json()),
+          fetch('/api/review-options').then(r => r.json())
+        ]);
+
+        globalData.summary = resSummary.data;
+        globalData.text = resText;
+        globalData.models = resModels;
+        sentimentBreakdownData = resBreakdown.breakdown;
+        globalData.reviewOptions = resReviewOpts.reviews;
+
+        populateOverview();
+        initOverviewSentimentChart();
+        populateTextAnalytics();
+        populateReviewDropdowns();
+        populateModelsTab();
+        updateConfusionMatrixView();
+        populateTranslationCases();
+        
+        renderAppIcons();
+      } catch (err) {
+        console.error("Error loading dashboard data:", err);
+      }
+    }
+
+    function populateOverview() {
+      const s = globalData.summary;
+      document.getElementById('metric-total-records').innerText = s.total_records.toLocaleString();
+      document.getElementById('metric-lang-balance').innerText = `${s.ur_records.toLocaleString()} / ${s.fr_records.toLocaleString()}`;
+      document.getElementById('metric-removed').innerText = `${s.duplicates_removed} Purged`;
+      
+      const m = globalData.models;
+      document.getElementById('metric-best-model').innerText = m.selected_model;
+      const bestStats = m.models[m.selected_model];
+      document.getElementById('metric-best-f1').innerText = (bestStats.macro_f1 * 100).toFixed(2) + '%';
+      document.getElementById('metric-best-acc').innerText = (bestStats.test_accuracy * 100).toFixed(2) + '%';
+    }
+
+    // OVERVIEW SENTIMENT CHART (DYNAMICALLY FILTERED BY MODEL)
+    // Normalize stats object: new API uses lowercase keys and "Urdu (UR)" / "French (FR)"
+    function normalizeStats(raw) {
+      // raw has keys "Urdu (UR)" and "French (FR)" with lowercase field names
+      const en = raw['Urdu (UR)'] || {};
+      const fr = raw['French (FR)'] || {};
+      return {
+        en: {
+          Positive: en.positive || 0,
+          Negative: en.negative || 0,
+          Neutral:  en.neutral  || 0,
+          Total:    en.total    || 0,
+          Positive_pct: en.positive_pct || 0,
+          Negative_pct: en.negative_pct || 0,
+          Neutral_pct:  en.neutral_pct  || 0
+        },
+        fr: {
+          Positive: fr.positive || 0,
+          Negative: fr.negative || 0,
+          Neutral:  fr.neutral  || 0,
+          Total:    fr.total    || 0,
+          Positive_pct: fr.positive_pct || 0,
+          Negative_pct: fr.negative_pct || 0,
+          Neutral_pct:  fr.neutral_pct  || 0
+        }
+      };
+    }
+
+    function initOverviewSentimentChart() {
+      const ctx = document.getElementById('overviewSentimentChart').getContext('2d');
+      const selectedModel = document.getElementById('select-overview-model').value;
+      const rawStats = sentimentBreakdownData[selectedModel] || sentimentBreakdownData['Logistic Regression'];
+      const stats = normalizeStats(rawStats);
+
+      overviewChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['Urdu (UR)', 'French (FR)'],
+          datasets: [
+            {
+              label: 'Positive Sentiment (%)',
+              data: [stats.en.Positive_pct, stats.fr.Positive_pct],
+              backgroundColor: '#10b981',
+              borderRadius: 8
+            },
+            {
+              label: 'Negative Sentiment (%)',
+              data: [stats.en.Negative_pct, stats.fr.Negative_pct],
+              backgroundColor: '#f43f5e',
+              borderRadius: 8
+            },
+            {
+              label: 'Neutral Sentiment (%)',
+              data: [stats.en.Neutral_pct, stats.fr.Neutral_pct],
+              backgroundColor: '#94a3b8',
+              borderRadius: 8
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'top',
+              labels: { font: { family: 'Plus Jakarta Sans', size: 11, weight: 'bold' } }
+            },
+            tooltip: {
+              callbacks: {
+                label: function(context) {
+                  const rawCount = context.datasetIndex === 0
+                    ? (context.dataIndex === 0 ? stats.en.Positive : stats.fr.Positive)
+                    : context.datasetIndex === 1
+                    ? (context.dataIndex === 0 ? stats.en.Negative : stats.fr.Negative)
+                    : (context.dataIndex === 0 ? stats.en.Neutral : stats.fr.Neutral);
+                  return `${context.dataset.label}: ${context.raw}%  (${rawCount.toLocaleString()} reviews)`;
+                }
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: 100,
+              ticks: { callback: v => v + '%' }
+            }
+          }
+        }
+      });
+
+      updateStatCards(stats);
+    }
+
+    function updateOverviewSentimentGraph() {
+      const selectedModel = document.getElementById('select-overview-model').value;
+      const rawStats = sentimentBreakdownData[selectedModel];
+      if (!rawStats) return;
+
+      const stats = normalizeStats(rawStats);
+      document.getElementById('chart-model-title').innerText = `Model: ${selectedModel}`;
+
+      if (overviewChartInstance) {
+        overviewChartInstance.data.datasets[0].data = [stats.en.Positive_pct, stats.fr.Positive_pct];
+        overviewChartInstance.data.datasets[1].data = [stats.en.Negative_pct, stats.fr.Negative_pct];
+        overviewChartInstance.data.datasets[2].data = [stats.en.Neutral_pct, stats.fr.Neutral_pct];
+        overviewChartInstance.update();
+      }
+
+      updateStatCards(stats);
+    }
+
+    function updateStatCards(stats) {
+      document.getElementById('stat-en-pos-cnt').innerText = stats.en.Positive.toLocaleString();
+      document.getElementById('stat-en-pos-pct').innerText = stats.en.Positive_pct + '%';
+      document.getElementById('stat-en-neg-cnt').innerText = stats.en.Negative.toLocaleString();
+      document.getElementById('stat-en-neg-pct').innerText = stats.en.Negative_pct + '%';
+      document.getElementById('stat-en-neu-cnt').innerText = stats.en.Neutral.toLocaleString();
+      const neuEnPctEl = document.getElementById('stat-en-neu-pct');
+      if (neuEnPctEl) neuEnPctEl.innerText = stats.en.Neutral_pct + '%';
+      document.getElementById('stat-en-total').innerText = stats.en.Total.toLocaleString() + ' total';
+
+      document.getElementById('stat-fr-pos-cnt').innerText = stats.fr.Positive.toLocaleString();
+      document.getElementById('stat-fr-pos-pct').innerText = stats.fr.Positive_pct + '%';
+      document.getElementById('stat-fr-neg-cnt').innerText = stats.fr.Negative.toLocaleString();
+      document.getElementById('stat-fr-neg-pct').innerText = stats.fr.Negative_pct + '%';
+      document.getElementById('stat-fr-neu-cnt').innerText = stats.fr.Neutral.toLocaleString();
+      const neuFrPctEl = document.getElementById('stat-fr-neu-pct');
+      if (neuFrPctEl) neuFrPctEl.innerText = stats.fr.Neutral_pct + '%';
+      document.getElementById('stat-fr-total').innerText = stats.fr.Total.toLocaleString() + ' total';
+    }
+
+    // TEXT ANALYTICS & CUSTOM COSINE SIMILARITY
+    function populateReviewDropdowns() {
+      const opts = globalData.reviewOptions || [];
+      const sel1 = document.getElementById('select-review-1');
+      const sel2 = document.getElementById('select-review-2');
+
+      const counters = { en: 0, fr: 0 };
+      const optionsHtml = opts.map(r => {
+        const langKey = (r.language || 'ur').toLowerCase();
+        const seqNum = counters[langKey] !== undefined ? counters[langKey]++ : 0;
+        return `<option value="${r.id}">[${langKey.toUpperCase()}] #${seqNum}: ${r.preview}</option>`;
+      }).join('');
+
+      sel1.innerHTML = optionsHtml;
+      sel2.innerHTML = optionsHtml;
+
+      if (opts.length > 1) {
+        sel1.selectedIndex = 0;
+        sel2.selectedIndex = 1;
+        onReviewSelected(1);
+        onReviewSelected(2);
+      }
+    }
+
+    function onReviewSelected(slot) {
+      const sel = document.getElementById(`select-review-${slot}`);
+      const txt = document.getElementById(`custom-text-${slot}`);
+      const revId = parseInt(sel.value);
+      const rev = (globalData.reviewOptions || []).find(r => r.id === revId);
+      if (rev) {
+        txt.value = rev.full_text;
+      }
+    }
+
+    async function computeCustomSimilarity() {
+      const text1 = document.getElementById('custom-text-1').value.trim();
+      const text2 = document.getElementById('custom-text-2').value.trim();
+      const rawId1 = document.getElementById('select-review-1').value;
+      const rawId2 = document.getElementById('select-review-2').value;
+
+      const rev1 = (globalData.reviewOptions || []).find(r => r.id === parseInt(rawId1));
+      const rev2 = (globalData.reviewOptions || []).find(r => r.id === parseInt(rawId2));
+
+      // If user typed/edited custom text, send id = null so backend uses custom text
+      const id1 = (rev1 && text1 === rev1.full_text.trim()) ? rawId1 : null;
+      const id2 = (rev2 && text2 === rev2.full_text.trim()) ? rawId2 : null;
+
+      try {
+        const res = await fetch('/api/cosine-similarity-custom', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text1, text2, id1, id2 })
+        }).then(r => r.json());
+
+        if (res.status === 'success') {
+          document.getElementById('res-cosine-val').innerText = res.cosine_similarity.toFixed(4);
+          document.getElementById('res-cosine-pct').innerText = `${res.similarity_percentage}% Similarity`;
+          document.getElementById('res-cosine-bar').style.width = `${Math.min(res.similarity_percentage, 100)}%`;
+
+          const sharedContainer = document.getElementById('res-shared-terms');
+          if (res.shared_terms && res.shared_terms.length > 0) {
+            sharedContainer.innerHTML = res.shared_terms.map(t => `
+              <span class="px-2 py-0.5 rounded bg-purple-50 text-purple-700 border border-purple-200 text-[11px] font-mono font-medium">${t}</span>
+            `).join('');
+          } else {
+            sharedContainer.innerHTML = `<span class="text-slate-400 italic text-[11px]">No overlapping salient TF-IDF vocabulary tokens</span>`;
+          }
+        }
+      } catch (err) {
+        alert("Similarity calculation error: " + err);
+      }
+    }
+
+    function populateTextAnalytics() {
+      const topEn = globalData.text.top_tfidf_terms.ur.slice(0, 10);
+      const topFr = globalData.text.top_tfidf_terms.fr.slice(0, 10);
+
+      const tbodyEn = document.getElementById('table-tfidf-en');
+      tbodyEn.innerHTML = topEn.map((item, idx) => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-2 px-3 text-slate-400 font-mono">${idx + 1}</td>
+          <td class="py-2 px-3 font-semibold text-indigo-700 font-mono">${item.term}</td>
+          <td class="py-2 px-3 text-right font-mono text-slate-600 font-medium">${item.score.toFixed(4)}</td>
+        </tr>
+      `).join('');
+
+      const tbodyFr = document.getElementById('table-tfidf-fr');
+      tbodyFr.innerHTML = topFr.map((item, idx) => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-2 px-3 text-slate-400 font-mono">${idx + 1}</td>
+          <td class="py-2 px-3 font-semibold text-purple-700 font-mono">${item.term}</td>
+          <td class="py-2 px-3 text-right font-mono text-slate-600 font-medium">${item.score.toFixed(4)}</td>
+        </tr>
+      `).join('');
+
+      const lenStats = globalData.text.length_statistics;
+      document.getElementById('stats-length-container').innerHTML = `
+        <div class="bg-indigo-50/50 p-4 rounded-xl border border-indigo-100">
+          <div class="flex items-center space-x-2 text-indigo-800 font-bold text-sm mb-3">
+            <span class="app-icon w-4 h-4 text-indigo-600" data-icon="file-text"></span>
+            <span>Urdu Review Metrics</span>
+          </div>
+          <div class="grid grid-cols-2 gap-3 text-xs">
+            <div><span class="text-slate-500">Avg Raw Characters:</span> <span class="font-bold text-slate-900">${lenStats.ur.avg_chars.toFixed(1)}</span></div>
+            <div><span class="text-slate-500">Avg Word Count:</span> <span class="font-bold text-slate-900">${lenStats.ur.avg_words.toFixed(1)}</span></div>
+            <div><span class="text-slate-500">Median Words:</span> <span class="font-bold text-slate-900">${lenStats.ur.median_words}</span></div>
+            <div><span class="text-slate-500">Avg Cleaned Tokens:</span> <span class="font-bold text-indigo-700">${lenStats.ur.avg_clean_words.toFixed(1)}</span></div>
+          </div>
+        </div>
+
+        <div class="bg-purple-50/50 p-4 rounded-xl border border-purple-100">
+          <div class="flex items-center space-x-2 text-purple-800 font-bold text-sm mb-3">
+            <span class="app-icon w-4 h-4 text-purple-600" data-icon="file-text"></span>
+            <span>French Review Metrics</span>
+          </div>
+          <div class="grid grid-cols-2 gap-3 text-xs">
+            <div><span class="text-slate-500">Avg Raw Characters:</span> <span class="font-bold text-slate-900">${lenStats.fr.avg_chars.toFixed(1)}</span></div>
+            <div><span class="text-slate-500">Avg Word Count:</span> <span class="font-bold text-slate-900">${lenStats.fr.avg_words.toFixed(1)}</span></div>
+            <div><span class="text-slate-500">Median Words:</span> <span class="font-bold text-slate-900">${lenStats.fr.median_words}</span></div>
+            <div><span class="text-slate-500">Avg Cleaned Tokens:</span> <span class="font-bold text-purple-700">${lenStats.fr.avg_clean_words.toFixed(1)}</span></div>
+          </div>
+        </div>
+      `;
+    }
+
+    // TRANSLATION CASE STUDIES
+    function populateTranslationCases() {
+      const container = document.getElementById('translation-cases-container');
+      const cases = [
+        {
+          title: "Double Negation Restriction",
+          polarity: "Positive Polarity",
+          badgeColor: "bg-emerald-100 text-emerald-800",
+          fr: "Ce n'est pas le meilleur produit, mais il fonctionne correctement.",
+          en: "یہ بہترین پروڈکٹ نہیں ہے، لیکن یہ صحیح کام کرتا ہے۔",
+          keyConcept: "Dual-Negation ('ne... pas') with Conjunction ('mais')",
+          explanation: "French uses 'ne... pas' to restrict praise, but the subsequent clause confirms satisfaction. Retaining both negation tokens prevents misclassifying it as outright negative."
+        },
+        {
+          title: "Imperative Caution & Warning",
+          polarity: "Negative Polarity",
+          badgeColor: "bg-rose-100 text-rose-800",
+          fr: "Très déçu de la qualité, ne perdez pas votre argent.",
+          en: "معیار سے بہت مایوس ہوں، اپنا پیسہ ضائع نہ کریں۔",
+          keyConcept: "Imperative Advice ('ne perdez pas')",
+          explanation: "A direct warning to prospective buyers. In English, 'do not waste' pairs naturally with 'ne perdez pas', maintaining identical negative urgency."
+        },
+        {
+          title: "Commercial Idiom Alignment",
+          polarity: "Positive Polarity",
+          badgeColor: "bg-emerald-100 text-emerald-800",
+          fr: "Rien à redire, livraison rapide et produit impeccable.",
+          en: "شکایت کی کوئی بات نہیں، تیز ترسیل اور بے عیب پروڈکٹ۔",
+          keyConcept: "French Idiom ('Rien à redire')",
+          explanation: "Literally 'nothing to say again'. While 'rien' (nothing) is negative in isolation, this idiom represents peak 5-star customer endorsement."
+        }
+      ];
+
+      container.innerHTML = cases.map(c => `
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4 flex flex-col justify-between card-elevated">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="font-bold text-slate-800 text-sm">${c.title}</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${c.badgeColor}">${c.polarity}</span>
+            </div>
+
+            <!-- French Pill -->
+            <div class="bg-purple-50 p-3 rounded-xl border border-purple-100 mb-2.5">
+              <span class="text-[10px] font-bold text-purple-700 uppercase tracking-wider block mb-1">
+                French Original
+              </span>
+              <p class="text-xs font-semibold text-purple-900 italic">"${c.fr}"</p>
+            </div>
+
+            <!-- English Pill -->
+            <div class="bg-indigo-50 p-3 rounded-xl border border-indigo-100">
+              <span class="text-[10px] font-bold text-indigo-700 uppercase tracking-wider block mb-1">
+                Urdu Translation
+              </span>
+              <p class="text-xs font-semibold text-indigo-900 italic">"${c.en}"</p>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-slate-100 text-[11px] text-slate-600">
+            <strong class="text-slate-800 block mb-0.5">Linguistic Takeaway:</strong>
+            ${c.explanation}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // 4 ML MODELS EVALUATION & CONFUSION MATRIX SELECTOR
+    const CM_DATA = {
+      "Logistic Regression": {
+        img: "/charts/cm_logistic_regression.png",
+        tp: 509, tn: 577, fp: 113, fn: 154,
+        caption: "Confusion Matrix: Logistic Regression (Selected Optimal Model)",
+        interpretation: "Logistic Regression minimizes both Type I and Type II errors, yielding an evenly balanced precision and recall across classes without skewing towards the majority class."
+      },
+      "Linear Support Vector Machine": {
+        img: "/charts/cm_linear_support_vector_machine.png",
+        tp: 510, tn: 573, fp: 117, fn: 153,
+        caption: "Confusion Matrix: Linear Support Vector Machine (C=1.0 Calibrated)",
+        interpretation: "Linear SVM achieves a sharp margin boundary, scoring the highest True Positive count (510) with negligible variance across languages."
+      },
+      "Multinomial Naive Bayes": {
+        img: "/charts/cm_multinomial_naive_bayes.png",
+        tp: 510, tn: 565, fp: 125, fn: 153,
+        caption: "Confusion Matrix: Multinomial Naive Bayes (alpha=0.5)",
+        interpretation: "Multinomial Naive Bayes demonstrates high recall on positive reviews but incurs slightly higher False Positives due to word independence assumptions."
+      },
+      "Random Forest": {
+        img: "/charts/cm_random_forest.png",
+        tp: 478, tn: 572, fp: 118, fn: 185,
+        caption: "Confusion Matrix: Random Forest Classifier (200 Estimators)",
+        interpretation: "Random Forest exhibits conservative positive predictions (higher False Negatives = 185), but achieves strong True Negative specificity."
+      }
+    };
+
+    function updateConfusionMatrixView() {
+      const selectedModel = document.getElementById('select-cm-model').value;
+      const data = CM_DATA[selectedModel] || CM_DATA["Logistic Regression"];
+
+      document.getElementById('cm-image-display').src = data.img;
+      document.getElementById('cm-image-caption').innerText = data.caption;
+      document.getElementById('cm-breakdown-title').innerText = `${selectedModel} Numerical Breakdown`;
+      document.getElementById('cm-tp-val').innerText = data.tp;
+      document.getElementById('cm-tn-val').innerText = data.tn;
+      document.getElementById('cm-fp-val').innerText = data.fp;
+      document.getElementById('cm-fn-val').innerText = data.fn;
+      document.getElementById('cm-interpretation-text').innerText = data.interpretation;
+    }
+
+    function populateModelsTab() {
+      const models = globalData.models.models;
+      const selectedModel = globalData.models.selected_model;
+      const tbody = document.getElementById('table-model-eval');
+
+      tbody.innerHTML = Object.entries(models).map(([name, data]) => {
+        const isSelected = name === selectedModel;
+        return `
+          <tr class="${isSelected ? 'bg-indigo-50/70 font-semibold border-indigo-200' : 'hover:bg-slate-50'}">
+            <td class="py-3 px-4">
+              <div class="flex items-center space-x-2">
+                <span class="text-slate-900">${name}</span>
+                ${isSelected ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold uppercase">Selected</span>' : ''}
+              </div>
+              <div class="text-[11px] text-slate-500 font-normal mt-0.5">${data.hyperparameters}</div>
+            </td>
+            <td class="py-3 px-4 text-right font-mono font-bold text-slate-900">${(data.test_accuracy * 100).toFixed(2)}%</td>
+            <td class="py-3 px-4 text-right font-mono text-slate-600">${(data.precision_macro * 100).toFixed(2)}%</td>
+            <td class="py-3 px-4 text-right font-mono text-slate-600">${(data.recall_macro * 100).toFixed(2)}%</td>
+            <td class="py-3 px-4 text-right font-mono text-indigo-700 font-extrabold">${(data.macro_f1 * 100).toFixed(2)}%</td>
+            <td class="py-3 px-4 text-center">
+              <span class="text-xs px-2.5 py-0.5 rounded-full font-bold ${isSelected ? 'bg-indigo-100 text-indigo-700' : 'bg-slate-100 text-slate-600'}">
+                ${isSelected ? 'Integrated' : 'Evaluated'}
+              </span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      // Populate Curated Error Cases
+      const errors = globalData.models.curated_errors || [];
+      const sContainer = document.getElementById('surprising-cases-container');
+      sContainer.innerHTML = errors.map(err => `
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3.5 card-elevated">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase ${err.lang_code === 'ur' ? 'bg-indigo-100 text-indigo-800' : 'bg-purple-100 text-purple-800'}">${err.language}</span>
+              <span class="text-xs font-bold text-slate-800">${err.type}</span>
+            </div>
+            <span class="text-[11px] font-mono text-slate-500 font-semibold">Confidence: <strong>${err.confidence}</strong></span>
+          </div>
+
+          <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs text-slate-800 italic">
+            "${err.original_text}"
+          </div>
+
+          <div class="flex items-center justify-between text-xs py-1 border-y border-slate-100">
+            <div>Ground Truth: <strong class="${err.true_sentiment === 'Positive' ? 'text-emerald-600' : 'text-rose-600'}">${err.true_sentiment}</strong></div>
+            <div>Model Predicted: <strong class="${err.predicted_sentiment === 'Positive' ? 'text-emerald-600' : 'text-rose-600'}">${err.predicted_sentiment}</strong></div>
+            <div class="text-slate-500">Model: <strong class="text-slate-700">${err.model}</strong></div>
+          </div>
+
+          <div class="text-[11px] text-slate-600">
+            <strong class="text-slate-800 block mb-0.5">Root Cause & Linguistic Interpretation:</strong>
+            ${err.why_misclassified}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // LIVE PREDICTION
+    async function submitPrediction() {
+      const text = document.getElementById('input-text').value.trim();
+      const langOverride = document.getElementById('select-lang-override').value;
+
+      if (!text) {
+        alert("Please enter customer review text to classify.");
+        return;
+      }
+
+      const btn = document.getElementById('btn-predict');
+      btn.innerHTML = `<span class="app-icon w-4 h-4 animate-spin mr-2" data-icon="sparkles"></span> Running Inference across 4 Models...`;
+      btn.disabled = true;
+
+      try {
+        const res = await fetch('/api/predict', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            text: text,
+            language: langOverride === 'auto' ? null : langOverride
+          })
+        }).then(r => r.json());
+
+        if (res.status === 'success') {
+          const data = res.data;
+          const container = document.getElementById('prediction-result-container');
+          container.classList.remove('hidden');
+
+          document.getElementById('res-detected-lang').innerText = data.detected_language;
+          document.getElementById('res-lang-badge').innerText = data.language_code.toUpperCase();
+          document.getElementById('res-consensus').innerText = `${data.consensus_sentiment} (${data.consensus_agreement})`;
+          const consensusEl = document.getElementById('res-consensus');
+          if (data.consensus_sentiment === 'Positive') {
+            consensusEl.className = 'text-base font-extrabold text-emerald-600 mt-0.5';
+          } else if (data.consensus_sentiment === 'Negative') {
+            consensusEl.className = 'text-base font-extrabold text-rose-600 mt-0.5';
+          } else {
+            consensusEl.className = 'text-base font-extrabold text-amber-500 mt-0.5';
+          }
+          document.getElementById('res-cleaned-text').innerText = data.cleaned_text || '(none)';
+
+          const grid = document.getElementById('prediction-cards-grid');
+          grid.innerHTML = Object.entries(data.predictions).map(([mName, pInfo]) => {
+            const isPos = pInfo.sentiment === 'Positive';
+            const isNeu = pInfo.sentiment === 'Neutral';
+            const colorTop   = isPos ? 'border-t-emerald-500' : isNeu ? 'border-t-amber-400' : 'border-t-rose-500';
+            const colorText  = isPos ? 'text-emerald-600'    : isNeu ? 'text-amber-500'      : 'text-rose-600';
+            const colorBar   = isPos ? 'bg-emerald-500'      : isNeu ? 'bg-amber-400'        : 'bg-rose-500';
+            const iconName   = isPos ? 'thumbs-up'           : isNeu ? 'scale'               : 'thumbs-down';
+            const neutralBadge = isNeu && pInfo.has_neutral_cue
+              ? `<div class="mt-1.5 text-[10px] text-amber-600 font-semibold flex items-center gap-1">
+                   <span class="app-icon w-3 h-3" data-icon="info"></span> Neutral linguistic cue detected
+                 </div>`
+              : isNeu
+              ? `<div class="mt-1.5 text-[10px] text-slate-500 font-semibold">Near decision boundary</div>`
+              : '';
+            return `
+              <div class="bg-white rounded-xl p-5 border border-slate-200 border-t-4 ${colorTop} shadow-sm">
+                <div class="text-xs text-slate-500 font-semibold truncate">${mName}</div>
+                <div class="text-2xl font-black mt-2 flex items-center ${colorText}">
+                  <span class="app-icon w-6 h-6 mr-2" data-icon="${iconName}"></span>
+                  ${pInfo.sentiment}
+                </div>
+                ${neutralBadge}
+                <div class="mt-3">
+                  <div class="flex justify-between text-[11px] text-slate-500 mb-1">
+                    <span>Confidence</span>
+                    <span class="font-mono font-bold text-slate-800">${pInfo.confidence}%</span>
+                  </div>
+                  <div class="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
+                    <div class="${colorBar} h-1.5 rounded-full" style="width: ${pInfo.confidence}%"></div>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('');
+          
+          renderAppIcons();
+        }
+      } catch (err) {
+        alert("Inference error: " + err);
+      } finally {
+        btn.innerHTML = `<span class="app-icon w-4 h-4 mr-2" data-icon="zap"></span><span>Classify Across All 4 Models</span>`;
+        btn.disabled = false;
+        renderAppIcons();
+      }
+    }
+
+    // DATASET EXPLORER
+    async function loadDatasetSamples() {
+      const lang = document.getElementById('filter-lang').value;
+      const sentiment = document.getElementById('filter-sentiment').value;
+
+      try {
+        const res = await fetch(`/api/dataset-sample?lang=${lang}&sentiment=${sentiment}&limit=${datasetLimit}&offset=${currentDatasetOffset}`).then(r => r.json());
+        if (res.status === 'success') {
+          const tbody = document.getElementById('table-dataset-body');
+          tbody.innerHTML = res.records.map(r => `
+            <tr class="hover:bg-slate-50">
+              <td class="py-2.5 px-3 font-mono text-slate-400">#${r.id}</td>
+              <td class="py-2.5 px-3">
+                <span class="px-1.5 py-0.5 rounded text-[10px] uppercase font-bold ${r.language === 'ur' ? 'bg-indigo-100 text-indigo-700' : 'bg-purple-100 text-purple-700'}">${r.language}</span>
+              </td>
+              <td class="py-2.5 px-3 font-bold text-amber-500">${r.stars}★</td>
+              <td class="py-2.5 px-3 max-w-xs truncate" title="${r.review_text}">${r.review_text}</td>
+              <td class="py-2.5 px-3 max-w-xs truncate font-mono text-slate-500" title="${r.cleaned_text}">${r.cleaned_text}</td>
+              <td class="py-2.5 px-3">
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold ${r.sentiment === 'Positive' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${r.sentiment}</span>
+              </td>
+            </tr>
+          `).join('');
+
+          document.getElementById('dataset-page-info').innerText = `Showing ${currentDatasetOffset + 1} - ${Math.min(currentDatasetOffset + datasetLimit, res.total)} of ${res.total.toLocaleString()} records`;
+          document.getElementById('btn-prev-page').disabled = currentDatasetOffset === 0;
+          document.getElementById('btn-next-page').disabled = (currentDatasetOffset + datasetLimit) >= res.total;
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    function prevDatasetPage() {
+      if (currentDatasetOffset >= datasetLimit) {
+        currentDatasetOffset -= datasetLimit;
+        loadDatasetSamples();
+      }
+    }
+
+    function nextDatasetPage() {
+      currentDatasetOffset += datasetLimit;
+      loadDatasetSamples();
+    }
+
+    function downloadReport() {
+      window.open('/reports/Text_Mining_Project_Report.pdf', '_blank');
+    }
+
+    window.addEventListener('DOMContentLoaded', initDashboard);
+  </script>
+</body>
+</html>
